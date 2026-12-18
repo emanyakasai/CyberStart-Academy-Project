@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 06: Network Security — CyberStart Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="../index.html" class="brand"><span class="brand-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="../learn.html" class="nav-link active">Lessons</a>
+        <a href="../roadmap.html" class="nav-link">Roadmap</a>
+        <a href="../quiz.html" class="nav-link">Quizzes</a>
+        <a href="../resources.html" class="nav-link">Resources</a>
+        <a href="../about.html" class="nav-link">About</a>
+        <a href="../quiz.html?topic=network-security" class="btn btn-primary btn-sm nav-cta">Take Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section section-tight">
+    <div class="container">
+      <div class="breadcrumb"><a href="../index.html">Home</a> <span>/</span> <a href="../learn.html">Lessons</a> <span>/</span> <span>Module 06</span></div>
+      <div class="lesson-layout">
+        <aside class="lesson-sidebar" aria-label="Course lessons">
+          <h3>All 8 Lessons</h3>
+          <nav class="sidebar-list">
+            <a href="intro-cybersecurity.html" class="sidebar-link" data-lesson-item="intro-cybersecurity"><span class="sidebar-num" data-num="01">01</span><span>Intro to Cybersecurity</span></a>
+            <a href="cia-triad.html" class="sidebar-link" data-lesson-item="cia-triad"><span class="sidebar-num" data-num="02">02</span><span>The CIA Triad</span></a>
+            <a href="cyber-threats.html" class="sidebar-link" data-lesson-item="cyber-threats"><span class="sidebar-num" data-num="03">03</span><span>Types of Cyber Threats</span></a>
+            <a href="phishing-social-engineering.html" class="sidebar-link" data-lesson-item="phishing-social-engineering"><span class="sidebar-num" data-num="04">04</span><span>Phishing &amp; Social Eng.</span></a>
+            <a href="password-security.html" class="sidebar-link" data-lesson-item="password-security"><span class="sidebar-num" data-num="05">05</span><span>Passwords &amp; Auth</span></a>
+            <a href="network-security.html" class="sidebar-link current" data-lesson-item="network-security"><span class="sidebar-num" data-num="06">06</span><span>Network Security</span></a>
+            <a href="malware-ransomware.html" class="sidebar-link" data-lesson-item="malware-ransomware"><span class="sidebar-num" data-num="07">07</span><span>Malware &amp; Ransomware</span></a>
+            <a href="online-safety.html" class="sidebar-link" data-lesson-item="online-safety"><span class="sidebar-num" data-num="08">08</span><span>Online Safety</span></a>
+          </nav>
+          <div class="progress-label"><span>Progress</span><span data-progress-count>0 / 8</span></div>
+          <div class="progress-track" data-progress-track aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" data-progress-bar></div></div>
+        </aside>
+
+        <article class="lesson-article">
+          <div class="lesson-meta">
+            <span class="level-badge foundational">Module 06 • Foundational</span>
+            <span class="duration">12 min read</span>
+            <span class="duration">Stage 3: Defense &amp; Protection</span>
+          </div>
+          <h1>Network Security</h1>
+          <p class="lesson-intro">A <strong>network</strong> is simply two or more devices connected so they can share data—like your home Wi-Fi or the global internet. Network security protects the "roads" your information travels on.</p>
+
+          <h2>Key Building Blocks (Explained Simply)</h2>
+          <ul>
+            <li><strong>IP Address:</strong> Like a home street address for every device on a network so data knows where to go.</li>
+            <li><strong>Router:</strong> The traffic director at home or school that connects your devices to the internet.</li>
+            <li><strong>Firewall:</strong> A digital security guard that inspects traffic entering and leaving your network, blocking suspicious connections based on rules.</li>
+            <li><strong>HTTPS (Encrypted Websites):</strong> Look for <code>https://</code> in your browser's address bar. The <strong>S</strong> stands for <em>Secure</em>—it scrambles data between you and the site so snoops cannot read passwords or forms.</li>
+            <li><strong>VPN (Virtual Private Network):</strong> Creates a private encrypted tunnel for your internet connection—very helpful when you must use untrusted public Wi-Fi.</li>
+          </ul>
+
+          <div class="callout callout-example">
+            <div class="callout-title">Real-World Example: HTTP vs. HTTPS</div>
+            <p>Sending a password over plain <code>http://</code> is like writing your ATM PIN on the back of a postcard anyone at the post office can read. Sending it over <code>https://</code> is like sealing it inside an armored, locked envelope only the bank can open.</p>
+          </div>
+
+          <h2>Staying Safe on Public &amp; Home Wi-Fi</h2>
+          <ul>
+            <li><strong>At home:</strong> Change the default router admin password, enable <strong>WPA2 or WPA3</strong> encryption, and keep router firmware updated.</li>
+            <li><strong>In public (cafés/airports):</strong> Confirm the exact Wi-Fi name with staff (scammers create fake "Free_Airport_WiFi" hotspots), keep your firewall turned on, and avoid sensitive banking logins without a trusted VPN or mobile data.</li>
+          </ul>
+
+          <div class="callout callout-points">
+            <div class="callout-title">Important Points to Remember</div>
+            <ul>
+              <li>A <strong>firewall</strong> acts like a gatekeeper, blocking unwanted network traffic.</li>
+              <li>Always check for <strong><code>https://</code></strong> before typing passwords or card details.</li>
+              <li>Be cautious on open public Wi-Fi—use mobile data or a reputable VPN for sensitive tasks.</li>
+            </ul>
+          </div>
+
+          <div class="knowledge-check" data-answer="1" data-explanation="A firewall filters incoming and outgoing network traffic using security rules to block unauthorized connections.">
+            <span class="kc-badge">Quick Knowledge Check</span>
+            <h3>What is the primary job of a firewall in network security?</h3>
+            <div class="kc-options">
+              <button type="button" class="kc-option">To make laptop batteries last longer</button>
+              <button type="button" class="kc-option">To monitor and filter network traffic, blocking suspicious connections</button>
+              <button type="button" class="kc-option">To boost weak mobile signal bars</button>
+            </div>
+            <div class="kc-feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="lesson-footer-actions">
+            <button type="button" class="btn btn-primary" data-toggle-lesson="network-security">Mark Lesson Complete</button>
+            <div class="lesson-nav-group">
+              <a href="password-security.html" class="btn btn-secondary btn-sm">← Previous</a>
+              <a href="../quiz.html?topic=network-security" class="btn btn-secondary btn-sm">Quiz</a>
+              <a href="malware-ransomware.html" class="btn btn-primary btn-sm">Next: Malware →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>&copy; <span class="current-year">2026</span> CyberStart Academy. Educational SIWES Web Project.</p>
+      <p class="ethics-note">Always practice cybersecurity legally and ethically.</p>
+    </div>
+  </footer>
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>

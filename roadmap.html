@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Roadmap — CyberStart Academy</title>
+  <meta name="description" content="Follow a clear step-by-step cybersecurity learning roadmap from absolute beginner fundamentals to hands-on practice." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </span>
+        <span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="learn.html" class="nav-link">Lessons</a>
+        <a href="roadmap.html" class="nav-link active">Roadmap</a>
+        <a href="quiz.html" class="nav-link">Quizzes</a>
+        <a href="resources.html" class="nav-link">Resources</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="lessons/intro-cybersecurity.html" class="btn btn-primary btn-sm nav-cta">Start Stage 1</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="hero-glow hero-glow-purple" aria-hidden="true"></div>
+      <div class="container page-hero-content">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Roadmap</span></div>
+        <h1>Step-by-Step <span class="gradient-text">Learning Roadmap</span></h1>
+        <p>Wondering what to study first and what comes next? Follow the four stages below in order—your completed lessons update automatically with green checkmarks.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="progress-panel" style="max-width: 820px; margin: 0 auto 42px;">
+          <div class="progress-panel-top">
+            <div>
+              <strong style="font-size: 1.05rem;">Your Roadmap Progress</strong>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;">Complete all 8 lessons and take the Final Assessment to finish the beginner track.</p>
+            </div>
+            <span class="level-badge beginner" data-progress-count>0 / 8</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-progress-track>
+            <div class="progress-fill" data-progress-bar></div>
+          </div>
+        </div>
+
+        <div class="roadmap-timeline">
+          <div class="roadmap-item reveal">
+            <div class="roadmap-number">1</div>
+            <div class="roadmap-card">
+              <span class="roadmap-phase">Stage 1 • Study First (Week 1)</span>
+              <h3>Core Foundations</h3>
+              <p>Begin with zero technical stress. Learn why cybersecurity matters, common career roles, and the three pillars (Confidentiality, Integrity, Availability) that guide every security decision.</p>
+              <div class="roadmap-tags">
+                <span>No coding required</span>
+                <span>Core concepts</span>
+                <span>~16 min total</span>
+              </div>
+              <div class="roadmap-lesson-list">
+                <a href="lessons/intro-cybersecurity.html" class="roadmap-lesson-link" data-lesson-item="intro-cybersecurity">
+                  <span>01. Introduction to Cybersecurity</span>
+                  <span class="roadmap-status">Start →</span>
+                </a>
+                <a href="lessons/cia-triad.html" class="roadmap-lesson-link" data-lesson-item="cia-triad">
+                  <span>02. The CIA Triad</span>
+                  <span class="roadmap-status">Start →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="roadmap-item reveal">
+            <div class="roadmap-number">2</div>
+            <div class="roadmap-card">
+              <span class="roadmap-phase">Stage 2 • Study Next (Week 2)</span>
+              <h3>Threats &amp; Social Engineering</h3>
+              <p>Once you know what we are protecting, learn what we are protecting it from. Explore common cyberattack types and how scammers manipulate human trust.</p>
+              <div class="roadmap-tags">
+                <span>Scam detection</span>
+                <span>Phishing awareness</span>
+                <span>~20 min total</span>
+              </div>
+              <div class="roadmap-lesson-list">
+                <a href="lessons/cyber-threats.html" class="roadmap-lesson-link" data-lesson-item="cyber-threats">
+                  <span>03. Types of Cyber Threats</span>
+                  <span class="roadmap-status">Start →</span>
+                </a>
+                <a href="lessons/phishing-social-engineering.html" class="roadmap-lesson-link" data-lesson-item="phishing-social-engineering">
+                  <span>04. Phishing &amp; Social Engineering</span>
+                  <span class="roadmap-status">Start →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="roadmap-item reveal">
+            <div class="roadmap-number">3</div>
+            <div class="roadmap-card">
+              <span class="roadmap-phase">Stage 3 • Build Defenses (Weeks 3–4)</span>
+              <h3>Practical Protection &amp; Networks</h3>
+              <p>Turn knowledge into real defensive skills: secure every account with strong passwords and 2FA, understand firewalls and HTTPS, and defend against malware and ransomware.</p>
+              <div class="roadmap-tags">
+                <span>Passwords &amp; 2FA</span>
+                <span>Firewalls &amp; HTTPS</span>
+                <span>Backups</span>
+              </div>
+              <div class="roadmap-lesson-list">
+                <a href="lessons/password-security.html" class="roadmap-lesson-link" data-lesson-item="password-security">
+                  <span>05. Password Security &amp; Auth</span>
+                  <span class="roadmap-status">Start →</span>
+                </a>
+                <a href="lessons/network-security.html" class="roadmap-lesson-link" data-lesson-item="network-security">
+                  <span>06. Network Security</span>
+                  <span class="roadmap-status">Start →</span>
+                </a>
+                <a href="lessons/malware-ransomware.html" class="roadmap-lesson-link" data-lesson-item="malware-ransomware">
+                  <span>07. Malware &amp; Ransomware</span>
+                  <span class="roadmap-status">Start →</span>
+                </a>
+                <a href="lessons/online-safety.html" class="roadmap-lesson-link" data-lesson-item="online-safety">
+                  <span>08. Online Safety &amp; Protection</span>
+                  <span class="roadmap-status">Start →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="roadmap-item reveal">
+            <div class="roadmap-number">4</div>
+            <div class="roadmap-card">
+              <span class="roadmap-phase">Stage 4 • Prove &amp; Advance (Week 5+)</span>
+              <h3>Test Your Skills &amp; Keep Growing</h3>
+              <p>Complete the Comprehensive Assessment to verify everything you learned, then move onto free hands-on labs on TryHackMe, Cisco Networking Academy, and OverTheWire.</p>
+              <div class="roadmap-tags">
+                <span>Final Quiz</span>
+                <span>Free Hands-On Labs</span>
+                <span>Career Exploration</span>
+              </div>
+              <div class="roadmap-lesson-list">
+                <a href="quiz.html?topic=final-exam" class="roadmap-lesson-link">
+                  <span>Take Final Assessment (16 Qs)</span>
+                  <span class="roadmap-status">Open →</span>
+                </a>
+                <a href="resources.html" class="roadmap-lesson-link">
+                  <span>Explore Free Next-Step Sites</span>
+                  <span class="roadmap-status">Open →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </span>
+          <span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span>
+        </a>
+        <p>A beginner-friendly cybersecurity learning platform created to teach essential digital safety skills step by step.</p>
+      </div>
+      <div class="footer-column">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="learn.html">All Lessons</a></li>
+          <li><a href="roadmap.html">Learning Roadmap</a></li>
+          <li><a href="quiz.html">Practice Quizzes</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Popular Lessons</h4>
+        <ul>
+          <li><a href="lessons/intro-cybersecurity.html">Intro to Cybersecurity</a></li>
+          <li><a href="lessons/phishing-social-engineering.html">Phishing &amp; Scams</a></li>
+          <li><a href="lessons/password-security.html">Password Security</a></li>
+          <li><a href="lessons/malware-ransomware.html">Malware &amp; Ransomware</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>More</h4>
+        <ul>
+          <li><a href="resources.html">Free Resources</a></li>
+          <li><a href="about.html">About &amp; FAQ</a></li>
+          <li><a href="quiz.html?topic=final-exam">Final Assessment</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; <span class="current-year">2026</span> CyberStart Academy. Educational SIWES Web Project.</p>
+      <p class="ethics-note">Always practice cybersecurity legally and ethically.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

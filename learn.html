@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lessons — CyberStart Academy</title>
+  <meta name="description" content="Browse all 8 beginner cybersecurity lessons, filter by completion status, and track your learning progress." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </span>
+        <span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="learn.html" class="nav-link active">Lessons</a>
+        <a href="roadmap.html" class="nav-link">Roadmap</a>
+        <a href="quiz.html" class="nav-link">Quizzes</a>
+        <a href="resources.html" class="nav-link">Resources</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="quiz.html" class="btn btn-primary btn-sm nav-cta">Take Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="hero-glow hero-glow-blue" aria-hidden="true"></div>
+      <div class="container page-hero-content">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Lessons</span></div>
+        <h1>Beginner Cybersecurity <span class="gradient-text">Lessons</span></h1>
+        <p>Eight step-by-step modules designed for complete beginners. Read each lesson, pass the quick knowledge check, and mark it complete to track your progress.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <!-- Live Progress Dashboard -->
+        <div class="progress-panel">
+          <div class="progress-panel-top">
+            <div class="progress-stats">
+              <div class="stat-item">
+                <strong data-progress-percent>0%</strong>
+                <span>Overall Progress</span>
+              </div>
+              <div class="stat-item">
+                <strong data-progress-completed>0</strong>
+                <span>Completed Lessons</span>
+              </div>
+              <div class="stat-item">
+                <strong data-progress-remaining>8</strong>
+                <span>Remaining</span>
+              </div>
+              <div class="stat-item">
+                <strong data-quiz-count>0</strong>
+                <span>Quizzes Taken</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-danger-outline btn-sm" data-reset-progress>Reset Progress</button>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" data-progress-track>
+            <div class="progress-fill" data-progress-bar></div>
+          </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="filter-bar" role="group" aria-label="Filter lessons by completion status">
+          <button type="button" class="filter-btn active" data-lesson-filter="all">All Lessons (8)</button>
+          <button type="button" class="filter-btn" data-lesson-filter="todo">To Do</button>
+          <button type="button" class="filter-btn" data-lesson-filter="completed">Completed</button>
+        </div>
+
+        <!-- All 8 Lessons -->
+        <div class="cards-grid cards-grid-2" id="lessonsGrid">
+          <article class="course-card" data-lesson-card="intro-cybersecurity">
+            <div class="card-top">
+              <span class="level-badge beginner" data-lesson-status data-original-level="Beginner" data-original-class="level-badge beginner">Beginner</span>
+              <span class="duration">Stage 1 • 8 min read</span>
+            </div>
+            <h3>Module 01: Introduction to Cybersecurity</h3>
+            <p>Learn what cybersecurity means in simple language, why cyberattacks happen, key job roles, and the difference between ethical and malicious hackers.</p>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="lessons/intro-cybersecurity.html" class="btn btn-primary btn-sm">Read Lesson →</a>
+                <button type="button" class="course-btn" data-toggle-lesson="intro-cybersecurity">Mark Complete</button>
+              </div>
+              <a href="quiz.html?topic=intro-cybersecurity" class="course-link">Quiz</a>
+            </div>
+          </article>
+
+          <article class="course-card" data-lesson-card="cia-triad">
+            <div class="card-top">
+              <span class="level-badge beginner" data-lesson-status data-original-level="Beginner" data-original-class="level-badge beginner">Beginner</span>
+              <span class="duration">Stage 1 • 8 min read</span>
+            </div>
+            <h3>Module 02: The CIA Triad</h3>
+            <p>Discover Confidentiality, Integrity, and Availability with everyday examples from banking, school portals, and messaging apps.</p>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="lessons/cia-triad.html" class="btn btn-primary btn-sm">Read Lesson →</a>
+                <button type="button" class="course-btn" data-toggle-lesson="cia-triad">Mark Complete</button>
+              </div>
+              <a href="quiz.html?topic=cia-triad" class="course-link">Quiz</a>
+            </div>
+          </article>
+
+          <article class="course-card" data-lesson-card="cyber-threats">
+            <div class="card-top">
+              <span class="level-badge beginner" data-lesson-status data-original-level="Beginner" data-original-class="level-badge beginner">Beginner</span>
+              <span class="duration">Stage 2 • 10 min read</span>
+            </div>
+            <h3>Module 03: Types of Cyber Threats</h3>
+            <p>Understand the major threat categories: malware, phishing, DDoS attacks, data breaches, man-in-the-middle attacks, and insider threats.</p>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="lessons/cyber-threats.html" class="btn btn-primary btn-sm">Read Lesson →</a>
+                <button type="button" class="course-btn" data-toggle-lesson="cyber-threats">Mark Complete</button>
+              </div>
+              <a href="quiz.html?topic=cyber-threats" class="course-link">Quiz</a>
+            </div>
+          </article>
+
+          <article class="course-card" data-lesson-card="phishing-social-engineering">
+            <div class="card-top">
+              <span class="level-badge beginner" data-lesson-status data-original-level="Beginner" data-original-class="level-badge beginner">Beginner</span>
+              <span class="duration">Stage 2 • 10 min read</span>
+            </div>
+            <h3>Module 04: Phishing and Social Engineering</h3>
+            <p>Explore email phishing, smishing (SMS), vishing (voice calls), fake urgency tricks, and a simple checklist to verify suspicious messages.</p>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="lessons/phishing-social-engineering.html" class="btn btn-primary btn-sm">Read Lesson →</a>
+                <button type="button" class="course-btn" data-toggle-lesson="phishing-social-engineering">Mark Complete</button>
+              </div>
+              <a href="quiz.html?topic=phishing-social-engineering" class="course-link">Quiz</a>
+            </div>
+          </article>
+
+          <article class="course-card" data-lesson-card="password-security">
+            <div class="card-top">
+              <span class="level-badge foundational" data-lesson-status data-original-level="Foundational" data-original-class="level-badge foundational">Foundational</span>
+              <span class="duration">Stage 3 • 10 min read</span>
+            </div>
+            <h3>Module 05: Password Security and Authentication</h3>
+            <p>Stop reusing weak passwords. Learn how to create memorable passphrases, use password managers, and protect logins with MFA/2FA.</p>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="lessons/password-security.html" class="btn btn-primary btn-sm">Read Lesson →</a>
+                <button type="button" class="course-btn" data-toggle-lesson="password-security">Mark Complete</button>
+              </div>
+              <a href="quiz.html?topic=password-security" class="course-link">Quiz</a>
+            </div>
+          </article>
+
+          <article class="course-card" data-lesson-card="network-security">
+            <div class="card-top">
+              <span class="level-badge foundational" data-lesson-status data-original-level="Foundational" data-original-class="level-badge foundational">Foundational</span>
+              <span class="duration">Stage 3 • 12 min read</span>
+            </div>
+            <h3>Module 06: Network Security</h3>
+            <p>See how devices connect safely over Wi-Fi and the internet using IP addresses, firewalls, WPA3, HTTPS encryption, and VPNs.</p>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="lessons/network-security.html" class="btn btn-primary btn-sm">Read Lesson →</a>
+                <button type="button" class="course-btn" data-toggle-lesson="network-security">Mark Complete</button>
+              </div>
+              <a href="quiz.html?topic=network-security" class="course-link">Quiz</a>
+            </div>
+          </article>
+
+          <article class="course-card" data-lesson-card="malware-ransomware">
+            <div class="card-top">
+              <span class="level-badge foundational" data-lesson-status data-original-level="Foundational" data-original-class="level-badge foundational">Foundational</span>
+              <span class="duration">Stage 3 • 10 min read</span>
+            </div>
+            <h3>Module 07: Malware and Ransomware</h3>
+            <p>Tell the difference between viruses, worms, Trojans, spyware, and ransomware—and learn the 3-2-1 backup habit that stops extortion.</p>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="lessons/malware-ransomware.html" class="btn btn-primary btn-sm">Read Lesson →</a>
+                <button type="button" class="course-btn" data-toggle-lesson="malware-ransomware">Mark Complete</button>
+              </div>
+              <a href="quiz.html?topic=malware-ransomware" class="course-link">Quiz</a>
+            </div>
+          </article>
+
+          <article class="course-card" data-lesson-card="online-safety">
+            <div class="card-top">
+              <span class="level-badge next-step" data-lesson-status data-original-level="Essential" data-original-class="level-badge next-step">Essential</span>
+              <span class="duration">Stage 4 • 8 min read</span>
+            </div>
+            <h3>Module 08: Online Safety and Protection</h3>
+            <p>Combine everything into a practical daily checklist covering updates, app permissions, social media privacy, and what to do after a mistake.</p>
+            <div class="card-footer">
+              <div class="card-actions">
+                <a href="lessons/online-safety.html" class="btn btn-primary btn-sm">Read Lesson →</a>
+                <button type="button" class="course-btn" data-toggle-lesson="online-safety">Mark Complete</button>
+              </div>
+              <a href="quiz.html?topic=online-safety" class="course-link">Quiz</a>
+            </div>
+          </article>
+
+          <div class="empty-state hidden" id="lessonsEmptyState">
+            <h3>No lessons in this view yet</h3>
+            <p>Try switching back to "All Lessons" or marking a lesson complete.</p>
+          </div>
+        </div>
+
+        <div class="cta-banner">
+          <div class="cta-content">
+            <h2>Finished All 8 Modules?</h2>
+            <p>Put your skills to the test with our 16-question Comprehensive Beginner Assessment.</p>
+          </div>
+          <a href="quiz.html?topic=final-exam" class="btn btn-primary btn-lg">Take Final Assessment →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </span>
+          <span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span>
+        </a>
+        <p>A beginner-friendly cybersecurity learning platform created to teach essential digital safety skills step by step.</p>
+      </div>
+      <div class="footer-column">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="learn.html">All Lessons</a></li>
+          <li><a href="roadmap.html">Learning Roadmap</a></li>
+          <li><a href="quiz.html">Practice Quizzes</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Popular Lessons</h4>
+        <ul>
+          <li><a href="lessons/intro-cybersecurity.html">Intro to Cybersecurity</a></li>
+          <li><a href="lessons/phishing-social-engineering.html">Phishing &amp; Scams</a></li>
+          <li><a href="lessons/password-security.html">Password Security</a></li>
+          <li><a href="lessons/malware-ransomware.html">Malware &amp; Ransomware</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>More</h4>
+        <ul>
+          <li><a href="resources.html">Free Resources</a></li>
+          <li><a href="about.html">About &amp; FAQ</a></li>
+          <li><a href="quiz.html?topic=final-exam">Final Assessment</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; <span class="current-year">2026</span> CyberStart Academy. Educational SIWES Web Project.</p>
+      <p class="ethics-note">Always practice cybersecurity legally and ethically.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

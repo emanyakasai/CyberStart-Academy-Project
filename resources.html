@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Resources — CyberStart Academy</title>
+  <meta name="description" content="A curated collection of trusted, real, free cybersecurity learning websites, hands-on labs, official guides, and safety tools." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </span>
+        <span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="learn.html" class="nav-link">Lessons</a>
+        <a href="roadmap.html" class="nav-link">Roadmap</a>
+        <a href="quiz.html" class="nav-link">Quizzes</a>
+        <a href="resources.html" class="nav-link active">Resources</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="learn.html" class="btn btn-primary btn-sm nav-cta">Start Learning</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="hero-glow hero-glow-purple" aria-hidden="true"></div>
+      <div class="container page-hero-content">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Resources</span></div>
+        <h1>Free Cybersecurity <span class="gradient-text">Resources</span></h1>
+        <p>Ready to keep learning after completing our 8 beginner lessons? Explore these trusted, real-world websites, interactive labs, official guides, and free safety tools.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="filter-bar" role="group" aria-label="Filter resources by category">
+          <button type="button" class="filter-btn active" data-resource-filter="all">All Resources (12)</button>
+          <button type="button" class="filter-btn" data-resource-filter="courses">Free Courses</button>
+          <button type="button" class="filter-btn" data-resource-filter="labs">Hands-On Labs</button>
+          <button type="button" class="filter-btn" data-resource-filter="guides">Official Guides</button>
+          <button type="button" class="filter-btn" data-resource-filter="tools">Safety Tools</button>
+        </div>
+
+        <div class="cards-grid">
+          <!-- Free Courses -->
+          <article class="resource-card" data-resource-category="courses">
+            <div class="resource-meta">
+              <span class="level-badge beginner">Free Course</span>
+              <span class="resource-cost">Free</span>
+            </div>
+            <h3>Cisco Networking Academy</h3>
+            <p>Self-paced beginner courses including <em>Introduction to Cybersecurity</em> with digital badges upon completion.</p>
+            <a href="https://www.netacad.com/" target="_blank" rel="noopener noreferrer" class="course-link">Visit netacad.com ↗</a>
+          </article>
+
+          <article class="resource-card" data-resource-category="courses">
+            <div class="resource-meta">
+              <span class="level-badge beginner">Free Course</span>
+              <span class="resource-cost">Free</span>
+            </div>
+            <h3>Fortinet Training Institute</h3>
+            <p>Clear, structured cybersecurity fundamentals courses designed for students and newcomers starting from zero.</p>
+            <a href="https://training.fortinet.com/" target="_blank" rel="noopener noreferrer" class="course-link">Visit training.fortinet.com ↗</a>
+          </article>
+
+          <article class="resource-card" data-resource-category="courses">
+            <div class="resource-meta">
+              <span class="level-badge beginner">Free Course</span>
+              <span class="resource-cost">Free Tier</span>
+            </div>
+            <h3>Hack The Box Academy</h3>
+            <p>Step-by-step guided modules covering networking, Linux, web security, and defensive fundamentals.</p>
+            <a href="https://academy.hackthebox.com/" target="_blank" rel="noopener noreferrer" class="course-link">Visit academy.hackthebox.com ↗</a>
+          </article>
+
+          <!-- Hands-On Labs -->
+          <article class="resource-card" data-resource-category="labs">
+            <div class="resource-meta">
+              <span class="level-badge foundational">Hands-On Lab</span>
+              <span class="resource-cost">Free Rooms</span>
+            </div>
+            <h3>TryHackMe</h3>
+            <p>Gamified browser-based cybersecurity labs with beginner rooms for networking, Linux, and web defense.</p>
+            <a href="https://tryhackme.com/" target="_blank" rel="noopener noreferrer" class="course-link">Visit tryhackme.com ↗</a>
+          </article>
+
+          <article class="resource-card" data-resource-category="labs">
+            <div class="resource-meta">
+              <span class="level-badge foundational">Hands-On Lab</span>
+              <span class="resource-cost">100% Free</span>
+            </div>
+            <h3>PortSwigger Web Security Academy</h3>
+            <p>One of the best free platforms for learning how websites are secured and tested through interactive labs.</p>
+            <a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer" class="course-link">Visit portswigger.net ↗</a>
+          </article>
+
+          <article class="resource-card" data-resource-category="labs">
+            <div class="resource-meta">
+              <span class="level-badge foundational">Hands-On Lab</span>
+              <span class="resource-cost">100% Free</span>
+            </div>
+            <h3>OverTheWire Wargames</h3>
+            <p>Learn Linux command-line basics and security thinking through fun beginner puzzle games like <em>Bandit</em>.</p>
+            <a href="https://overthewire.org/" target="_blank" rel="noopener noreferrer" class="course-link">Visit overthewire.org ↗</a>
+          </article>
+
+          <!-- Official Guides -->
+          <article class="resource-card" data-resource-category="guides">
+            <div class="resource-meta">
+              <span class="level-badge next-step">Official Guide</span>
+              <span class="resource-cost">100% Free</span>
+            </div>
+            <h3>CISA Cybersecurity Basics</h3>
+            <p>Practical tip sheets, awareness guides, and free learning resources from the U.S. Cybersecurity &amp; Infrastructure Security Agency.</p>
+            <a href="https://www.cisa.gov/cybersecurity" target="_blank" rel="noopener noreferrer" class="course-link">Visit cisa.gov ↗</a>
+          </article>
+
+          <article class="resource-card" data-resource-category="guides">
+            <div class="resource-meta">
+              <span class="level-badge next-step">Official Guide</span>
+              <span class="resource-cost">100% Free</span>
+            </div>
+            <h3>NIST Cybersecurity Framework</h3>
+            <p>Learn the globally respected framework organizations use to identify, protect, detect, respond, and recover from attacks.</p>
+            <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener noreferrer" class="course-link">Visit nist.gov ↗</a>
+          </article>
+
+          <article class="resource-card" data-resource-category="guides">
+            <div class="resource-meta">
+              <span class="level-badge next-step">Official Guide</span>
+              <span class="resource-cost">Open Source</span>
+            </div>
+            <h3>OWASP Foundation</h3>
+            <p>Free community security guides including the famous <em>OWASP Top 10</em> list of common web application risks.</p>
+            <a href="https://owasp.org/" target="_blank" rel="noopener noreferrer" class="course-link">Visit owasp.org ↗</a>
+          </article>
+
+          <!-- Safety Tools -->
+          <article class="resource-card" data-resource-category="tools">
+            <div class="resource-meta">
+              <span class="level-badge beginner">Safety Tool</span>
+              <span class="resource-cost">100% Free</span>
+            </div>
+            <h3>Google Phishing Quiz</h3>
+            <p>Test your eye on realistic mock emails and learn how to catch disguised links and fake sender addresses.</p>
+            <a href="https://phishingquiz.withgoogle.com/" target="_blank" rel="noopener noreferrer" class="course-link">Visit phishingquiz.withgoogle.com ↗</a>
+          </article>
+
+          <article class="resource-card" data-resource-category="tools">
+            <div class="resource-meta">
+              <span class="level-badge beginner">Safety Tool</span>
+              <span class="resource-cost">100% Free</span>
+            </div>
+            <h3>Have I Been Pwned</h3>
+            <p>Safely check whether your email address has appeared in any publicly known data breach so you can change affected passwords.</p>
+            <a href="https://haveibeenpwned.com/" target="_blank" rel="noopener noreferrer" class="course-link">Visit haveibeenpwned.com ↗</a>
+          </article>
+
+          <article class="resource-card" data-resource-category="tools">
+            <div class="resource-meta">
+              <span class="level-badge beginner">Safety Guide</span>
+              <span class="resource-cost">100% Free</span>
+            </div>
+            <h3>StaySafeOnline</h3>
+            <p>Clear, jargon-free articles from the National Cybersecurity Alliance on privacy, passwords, scams, and family safety.</p>
+            <a href="https://staysafeonline.org/" target="_blank" rel="noopener noreferrer" class="course-link">Visit staysafeonline.org ↗</a>
+          </article>
+        </div>
+
+        <div class="callout callout-points" style="margin-top: 38px;">
+          <div class="callout-title">Safety Reminder When Using External Links</div>
+          <p>All links above open in a new tab and point to official, widely trusted organizations. Remember: only practice security testing inside legal practice labs (like TryHackMe or PortSwigger) or on systems you own and have written permission to test.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </span>
+          <span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span>
+        </a>
+        <p>A beginner-friendly cybersecurity learning platform created to teach essential digital safety skills step by step.</p>
+      </div>
+      <div class="footer-column">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="learn.html">All Lessons</a></li>
+          <li><a href="roadmap.html">Learning Roadmap</a></li>
+          <li><a href="quiz.html">Practice Quizzes</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Popular Lessons</h4>
+        <ul>
+          <li><a href="lessons/intro-cybersecurity.html">Intro to Cybersecurity</a></li>
+          <li><a href="lessons/phishing-social-engineering.html">Phishing &amp; Scams</a></li>
+          <li><a href="lessons/password-security.html">Password Security</a></li>
+          <li><a href="lessons/malware-ransomware.html">Malware &amp; Ransomware</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>More</h4>
+        <ul>
+          <li><a href="resources.html">Free Resources</a></li>
+          <li><a href="about.html">About &amp; FAQ</a></li>
+          <li><a href="quiz.html?topic=final-exam">Final Assessment</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; <span class="current-year">2026</span> CyberStart Academy. Educational SIWES Web Project.</p>
+      <p class="ethics-note">Always practice cybersecurity legally and ethically.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

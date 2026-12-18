@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quizzes — CyberStart Academy</title>
+  <meta name="description" content="Practice cybersecurity with interactive multiple-choice quizzes, instant answer explanations, and saved best scores." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </span>
+        <span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="learn.html" class="nav-link">Lessons</a>
+        <a href="roadmap.html" class="nav-link">Roadmap</a>
+        <a href="quiz.html" class="nav-link active">Quizzes</a>
+        <a href="resources.html" class="nav-link">Resources</a>
+        <a href="about.html" class="nav-link">About</a>
+        <a href="learn.html" class="btn btn-primary btn-sm nav-cta">All Lessons</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="hero-glow hero-glow-blue" aria-hidden="true"></div>
+      <div class="container page-hero-content">
+        <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Quizzes</span></div>
+        <h1>Interactive Practice <span class="gradient-text">Quizzes</span></h1>
+        <p>Test your knowledge with instant feedback and clear explanations for every question. Your highest scores are saved automatically in your browser.</p>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <!-- Selection Screen -->
+        <div id="quizSelectionView">
+          <div class="quiz-featured">
+            <div>
+              <span class="section-tag">Final Assessment</span>
+              <h2>Comprehensive Beginner Exam (16 Questions)</h2>
+              <p>Combines two questions from every single lesson so you can test your full cybersecurity foundation at once.</p>
+              <div style="margin-top: 12px;">
+                <span class="quiz-score-pill" id="finalExamScorePill">Not attempted yet</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="startFinalExamBtn">Start Final Exam →</button>
+          </div>
+
+          <div class="section-header-row">
+            <div>
+              <h2>Topic Quizzes</h2>
+              <p class="section-desc">Choose any module below to practice 3 focused multiple-choice questions. (<span data-quiz-count-text>0 quizzes completed so far</span>)</p>
+            </div>
+            <button type="button" class="btn btn-danger-outline btn-sm" data-reset-quizzes>Reset Saved Scores</button>
+          </div>
+
+          <!-- Populated dynamically by js/quiz.js using js/data.js -->
+          <div class="cards-grid cards-grid-2" id="quizTopicGrid"></div>
+        </div>
+
+        <!-- Active Quiz Runner Screen -->
+        <div id="quizRunnerView" class="hidden">
+          <div class="quiz-runner-card" id="quizRunnerCard"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </span>
+          <span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span>
+        </a>
+        <p>A beginner-friendly cybersecurity learning platform created to teach essential digital safety skills step by step.</p>
+      </div>
+      <div class="footer-column">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="learn.html">All Lessons</a></li>
+          <li><a href="roadmap.html">Learning Roadmap</a></li>
+          <li><a href="quiz.html">Practice Quizzes</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Popular Lessons</h4>
+        <ul>
+          <li><a href="lessons/intro-cybersecurity.html">Intro to Cybersecurity</a></li>
+          <li><a href="lessons/phishing-social-engineering.html">Phishing &amp; Scams</a></li>
+          <li><a href="lessons/password-security.html">Password Security</a></li>
+          <li><a href="lessons/malware-ransomware.html">Malware &amp; Ransomware</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>More</h4>
+        <ul>
+          <li><a href="resources.html">Free Resources</a></li>
+          <li><a href="about.html">About &amp; FAQ</a></li>
+          <li><a href="quiz.html?topic=final-exam">Final Assessment</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; <span class="current-year">2026</span> CyberStart Academy. Educational SIWES Web Project.</p>
+      <p class="ethics-note">Always practice cybersecurity legally and ethically.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 01: Introduction to Cybersecurity — CyberStart Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="../index.html" class="brand"><span class="brand-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="brand-text">CyberStart <span class="gradient-text">Academy</span></span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks"><span class="bar"></span><span class="bar"></span><span class="bar"></span></button>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="../index.html" class="nav-link">Home</a>
+        <a href="../learn.html" class="nav-link active">Lessons</a>
+        <a href="../roadmap.html" class="nav-link">Roadmap</a>
+        <a href="../quiz.html" class="nav-link">Quizzes</a>
+        <a href="../resources.html" class="nav-link">Resources</a>
+        <a href="../about.html" class="nav-link">About</a>
+        <a href="../quiz.html?topic=intro-cybersecurity" class="btn btn-primary btn-sm nav-cta">Take Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section section-tight">
+    <div class="container">
+      <div class="breadcrumb"><a href="../index.html">Home</a> <span>/</span> <a href="../learn.html">Lessons</a> <span>/</span> <span>Module 01</span></div>
+      <div class="lesson-layout">
+        <aside class="lesson-sidebar" aria-label="Course lessons">
+          <h3>All 8 Lessons</h3>
+          <nav class="sidebar-list">
+            <a href="intro-cybersecurity.html" class="sidebar-link current" data-lesson-item="intro-cybersecurity"><span class="sidebar-num" data-num="01">01</span><span>Intro to Cybersecurity</span></a>
+            <a href="cia-triad.html" class="sidebar-link" data-lesson-item="cia-triad"><span class="sidebar-num" data-num="02">02</span><span>The CIA Triad</span></a>
+            <a href="cyber-threats.html" class="sidebar-link" data-lesson-item="cyber-threats"><span class="sidebar-num" data-num="03">03</span><span>Types of Cyber Threats</span></a>
+            <a href="phishing-social-engineering.html" class="sidebar-link" data-lesson-item="phishing-social-engineering"><span class="sidebar-num" data-num="04">04</span><span>Phishing &amp; Social Eng.</span></a>
+            <a href="password-security.html" class="sidebar-link" data-lesson-item="password-security"><span class="sidebar-num" data-num="05">05</span><span>Passwords &amp; Auth</span></a>
+            <a href="network-security.html" class="sidebar-link" data-lesson-item="network-security"><span class="sidebar-num" data-num="06">06</span><span>Network Security</span></a>
+            <a href="malware-ransomware.html" class="sidebar-link" data-lesson-item="malware-ransomware"><span class="sidebar-num" data-num="07">07</span><span>Malware &amp; Ransomware</span></a>
+            <a href="online-safety.html" class="sidebar-link" data-lesson-item="online-safety"><span class="sidebar-num" data-num="08">08</span><span>Online Safety</span></a>
+          </nav>
+          <div class="progress-label"><span>Progress</span><span data-progress-count>0 / 8</span></div>
+          <div class="progress-track" data-progress-track aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" data-progress-bar></div></div>
+        </aside>
+
+        <article class="lesson-article">
+          <div class="lesson-meta">
+            <span class="level-badge beginner">Module 01 • Beginner</span>
+            <span class="duration">8 min read</span>
+            <span class="duration">Stage 1: Foundations</span>
+          </div>
+          <h1>Introduction to Cybersecurity</h1>
+          <p class="lesson-intro">Every time you send a message, check your bank balance, or log into a school portal, information travels across the internet. Cybersecurity is the art and practice of keeping all of that safe.</p>
+
+          <h2>What Is Cybersecurity in Plain English?</h2>
+          <p><strong>Cybersecurity</strong> protects computers, smartphones, networks, apps, and private data from unauthorized access, theft, scams, or damage. In the physical world, we lock our doors, keep our ID cards safe, and refuse to hand strangers our house keys. Cybersecurity is the exact same mindset—applied to the digital world.</p>
+
+          <h2>Why Do Cyberattacks Happen?</h2>
+          <p>Attackers rarely attack just to "show off." Most cyberattacks have a clear motive:</p>
+          <ul>
+            <li><strong>Financial Gain:</strong> Stealing money, bank details, or locking files to demand ransom payments.</li>
+            <li><strong>Data Theft:</strong> Collecting emails, passwords, or private customer records to sell online.</li>
+            <li><strong>Disruption:</strong> Taking websites or public services offline to cause chaos or damage trust.</li>
+            <li><strong>Espionage:</strong> Quietly spying on governments, schools, or competing businesses.</li>
+          </ul>
+
+          <h2>Types of Hackers (Not All Are Bad!)</h2>
+          <p>In movies, "hacker" always means a criminal. In real life, the word simply describes someone who explores how systems work:</p>
+          <div class="lesson-table-wrap">
+            <table class="lesson-table">
+              <thead><tr><th>Type</th><th>Also Called</th><th>What They Do</th></tr></thead>
+              <tbody>
+                <tr><td><strong>White-Hat</strong></td><td>Ethical Hacker</td><td>Hired with written permission to find weaknesses and help fix them legally.</td></tr>
+                <tr><td><strong>Black-Hat</strong></td><td>Cybercriminal</td><td>Breaks into systems illegally to steal data, money, or cause harm.</td></tr>
+                <tr><td><strong>Grey-Hat</strong></td><td>Independent</td><td>Looks for flaws without permission—still risky and often illegal without consent.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-example">
+            <div class="callout-title">Real-World Example</div>
+            <p>Imagine a bank hires a security team to test its mobile app before launch. The team tries weak passwords, fake links, and login tricks—with the bank's signed permission. They find a bug that lets users view another customer's balance and report it so developers fix it before real criminals ever see it. That is <strong>ethical cybersecurity</strong> in action.</p>
+          </div>
+
+          <div class="callout callout-points">
+            <div class="callout-title">Important Points to Remember</div>
+            <ul>
+              <li>Cybersecurity protects <strong>people, devices, networks, and data</strong> from digital harm.</li>
+              <li>Everyday users are targets too—not just big banks or tech companies.</li>
+              <li>Always stay on the legal, ethical side: only test systems you own or have permission to test.</li>
+            </ul>
+          </div>
+
+          <div class="knowledge-check" data-answer="1" data-explanation="Ethical (white-hat) hackers work legally with explicit permission so organizations can fix vulnerabilities before criminals exploit them.">
+            <span class="kc-badge">Quick Knowledge Check</span>
+            <h3>Who tests computer systems legally with permission to find and fix security weaknesses?</h3>
+            <div class="kc-options">
+              <button type="button" class="kc-option">A black-hat hacker looking to sell stolen passwords</button>
+              <button type="button" class="kc-option">An ethical (white-hat) hacker hired to improve security</button>
+              <button type="button" class="kc-option">An online scammer sending fake bank emails</button>
+            </div>
+            <div class="kc-feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="lesson-footer-actions">
+            <button type="button" class="btn btn-primary" data-toggle-lesson="intro-cybersecurity">Mark Lesson Complete</button>
+            <div class="lesson-nav-group">
+              <a href="../quiz.html?topic=intro-cybersecurity" class="btn btn-secondary btn-sm">Take Module Quiz</a>
+              <a href="cia-triad.html" class="btn btn-primary btn-sm">Next: The CIA Triad →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <p>&copy; <span class="current-year">2026</span> CyberStart Academy. Educational SIWES Web Project.</p>
+      <p class="ethics-note">Always practice cybersecurity legally and ethically.</p>
+    </div>
+  </footer>
+  <script src="../js/data.js"></script>
+  <script src="../js/main.js"></script>
+</body>
+</html>
