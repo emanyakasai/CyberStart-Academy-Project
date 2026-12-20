@@ -1,0 +1,16 @@
+{
+  "name": "cyberstart-academy",
+  "version": "1.0.0",
+  "description": "Beginner-friendly cybersecurity learning platform with an AI Tutor powered by Google Gemini on Vercel.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@google/genai": "^3.11.1"
+  }
+}

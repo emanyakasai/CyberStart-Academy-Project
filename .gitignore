@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Environment variables (NEVER commit real API keys!)
+.env
+.env.*
+!.env.example
+
+# Vercel local cache
+.vercel/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
