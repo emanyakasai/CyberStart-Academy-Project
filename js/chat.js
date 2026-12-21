@@ -8,10 +8,11 @@
 
 (function () {
   const CHAT_STORAGE_KEY = "cyberstart_tutor_history";
-  const MAX_STORED_MESSAGES = 8; // Matches backend limit (faster replies, keeps context)
+  const MAX_STORED_MESSAGES = 6; // Matches backend limit (faster replies, keeps context)
   const MAX_INPUT_LENGTH = 1500;
-  const MAX_EXCERPT_LENGTH = 1400;
-  const REQUEST_TIMEOUT_MS = 30000; // 30s frontend timeout
+  const MAX_EXCERPT_LENGTH = 900;
+  const MAX_HISTORY_ITEM_LENGTH = 700;
+  const REQUEST_TIMEOUT_MS = 28000; // Slightly above 20s backend timeout
   const SLOW_NOTICE_MS = 6500;
   const API_ENDPOINT = "/api/chat";
 
@@ -381,7 +382,7 @@
 
       const historyToSend = history.slice(-MAX_STORED_MESSAGES).map((item) => ({
         role: item.role,
-        text: item.text.slice(0, 1000)
+        text: item.text.slice(0, MAX_HISTORY_ITEM_LENGTH)
       }));
 
       appendMessage("user", text);
@@ -412,9 +413,14 @@
         }
 
         if (!response.ok) {
-          const serverError =
-            data.error ||
-            "The AI Tutor is unavailable right now. Please try again in a moment.";
+          let serverError = data.error;
+          if (!serverError && response.status === 504) {
+            serverError =
+              "The server timed out waiting for the AI response (HTTP 504). Please retry in a moment, or check Vercel Function Logs for the exact duration and provider status.";
+          } else if (!serverError) {
+            serverError =
+              "The AI Tutor is unavailable right now. Please try again in a moment.";
+          }
           setSendingState(false);
           appendMessage("model", serverError, true);
           return;

@@ -3,87 +3,91 @@
    ---------------------------------------------------------------------
    Vercel Serverless Function mapped to POST /api/chat.
 
-   Security & performance features:
-   - Reads GEMINI_API_KEY ONLY from process.env on the server.
-   - Reuses the GoogleGenAI client across warm serverless invocations.
-   - Uses a fast, currently supported Gemini Flash model with low
-     thinking overhead for quicker tutor replies.
-   - Enforces POST-only, rate limiting, message/history limits, and
-     a sensible timeout so requests never hang indefinitely.
+   Root-cause optimizations for HTTP 504 timeouts:
+   - Defaults to `gemini-3.5-flash-lite` (active low-latency Flash-Lite
+     model optimized for fast beginner Q&A, minimal thinking overhead).
+   - Uses stateless `ai.models.generateContent` directly instead of
+     creating a `chats` wrapper on every serverless request.
+   - Reuses the GoogleGenAI client across warm invocations and sets
+     `httpOptions.timeout` so stalled upstream calls cancel cleanly.
+   - Tightens system prompt, history (last 6 turns), excerpt (900 chars),
+     and output tokens (550) to minimize generation time.
+   - Emits safe structured server logs (requestId, durationMs, model,
+     status, provider error code) — NEVER API keys or secrets.
    ===================================================================== */
 
 import { GoogleGenAI } from "@google/genai";
 
-// Currently supported stable, fast Gemini Flash model (override via GEMINI_MODEL)
-const DEFAULT_MODEL = "gemini-3.8-flash";
+// Active ultra-fast Flash-Lite model (override optionally via GEMINI_MODEL)
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
-// Request safety & speed limits
+// Request safety & latency limits
 const MAX_MESSAGE_LENGTH = 1500;
-const MAX_HISTORY_MESSAGES = 8; // Last 4 user + 4 model turns (fast + keeps context)
-const MAX_HISTORY_ITEM_LENGTH = 1000;
-const MAX_PAGE_CONTEXT_LENGTH = 160;
-const MAX_LESSON_EXCERPT_LENGTH = 1400;
-const MAX_OUTPUT_TOKENS = 700;
-const REQUEST_TIMEOUT_MS = 25 * 1000; // 25s server-side timeout
+const MAX_HISTORY_MESSAGES = 6; // Last 3 user + 3 model turns
+const MAX_HISTORY_ITEM_LENGTH = 700;
+const MAX_PAGE_CONTEXT_LENGTH = 140;
+const MAX_LESSON_EXCERPT_LENGTH = 900;
+const MAX_OUTPUT_TOKENS = 550;
+const PROVIDER_TIMEOUT_MS = 20 * 1000; // Abort upstream Gemini call at 20s
 
 // Basic in-memory rate limit: 20 requests per 60 seconds per IP
-// Note: Resets per cold start / serverless instance. For large-scale
-// production apps, upgrade to a shared store (e.g., Upstash Redis).
+// Note: Resets on cold starts / per instance.
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 const rateLimitMap = new Map();
 
-// Cached SDK client so warm invocations skip re-initialization
+// Cached SDK client so warm serverless instances avoid re-initialization
 let cachedClient = null;
-let cachedApiKey = null;
+let cachedKeyMarker = null;
 
 function getAiClient(apiKey) {
-  if (cachedClient && cachedApiKey === apiKey) {
+  // Compare length + edge chars? No—compare directly in memory only (never logged)
+  if (cachedClient && cachedKeyMarker === apiKey) {
     return cachedClient;
   }
-  cachedClient = new GoogleGenAI({ apiKey });
-  cachedApiKey = apiKey;
+  cachedClient = new GoogleGenAI({
+    apiKey,
+    httpOptions: { timeout: PROVIDER_TIMEOUT_MS }
+  });
+  cachedKeyMarker = apiKey;
   return cachedClient;
 }
 
 const BASE_SYSTEM_INSTRUCTION = `
-You are **CyberStart AI Tutor**, a helpful, friendly, and direct personal cybersecurity tutor on **CyberStart Academy**.
+You are CyberStart AI Tutor, a friendly, direct cybersecurity tutor on CyberStart Academy.
 
-Core behavior (follow strictly):
-1. Always answer the learner's **actual question** directly—even if it is phrased casually or is outside the starter prompts.
-2. Never deflect learners to "click a suggested question" or repeat generic welcome menus instead of answering.
-3. Explain concepts in **simple, beginner-friendly English**. When using technical terms (like encryption, DDoS, Trojan, firewall, IP address, or zero-day), define them briefly in plain words.
-4. Use **step-by-step explanations** and **relatable everyday examples** when helpful.
-5. Handle **follow-up questions** naturally using the conversation history (e.g., "give me an example", "explain that more simply", "why?", "tell me more").
-6. When a learner says "I don't understand this lesson" or asks about the current page, re-explain the current lesson/page excerpt provided below in simpler words with a fresh example.
-7. When asked for **practice questions**, give 1–3 clear beginner multiple-choice or short-answer questions. If the learner hasn't answered yet, invite them to reply with their choice (or include concise answers only if they ask for them).
-8. Answer questions about cybersecurity topics even if they go beyond the 8 website lessons (e.g., VPNs, bug bounties, SOC analysts, Linux basics, certifications, browser privacy, secure coding).
-9. Answer questions about how to use CyberStart Academy (lessons, quizzes, progress tracking, roadmap, resources).
-10. If you do **not** know an answer or cannot verify a fact, say so honestly ("I'm not sure about that") instead of inventing details.
-11. Keep answers concise, accurate, structured, and easy to read on phones and laptops. Avoid fluff.
+Rules:
+- Answer the learner's actual question directly in simple, plain English. Never deflect to suggested prompts.
+- Define technical terms briefly, use step-by-step explanations and everyday examples, and handle follow-up questions using chat history.
+- If a learner asks about "this lesson" or says they don't understand it, re-explain the current page excerpt below more simply with a fresh example.
+- When asked for practice questions, give 1-3 short beginner questions and invite the learner to reply before revealing answers (unless they ask for answers now).
+- Help with cybersecurity topics beyond the 8 lessons and with navigating CyberStart Academy.
+- If unsure or you don't know a fact, say "I'm not sure about that" honestly.
+- Keep replies concise and easy to read on phones.
+- Ethics (strict): promote legal, defensive cybersecurity only. Refuse requests to hack, bypass auth, or build malware/phishing; suggest legal labs like TryHackMe or PortSwigger instead. Never ask for real passwords, OTPs, bank details, or API keys.
 
-CyberStart Academy site map:
-- Home: index.html (overview & live progress preview)
-- Lessons Hub: learn.html (all 8 lessons, filters, progress dashboard, reset progress)
-- Roadmap: roadmap.html (4-stage study order)
-- Quizzes: quiz.html (8 topic quizzes + 16-question Comprehensive Beginner Assessment)
-- Resources: resources.html (12 free sites: Cisco NetAcad, Fortinet, HTB Academy, TryHackMe, PortSwigger, OverTheWire, CISA, NIST, OWASP, Google Phishing Quiz, Have I Been Pwned, StaySafeOnline)
-- About & FAQ: about.html (mission, SIWES context, ethics pledge, FAQs)
-- Modules:
-  01. Introduction to Cybersecurity (lessons/intro-cybersecurity.html)
-  02. The CIA Triad (lessons/cia-triad.html)
-  03. Types of Cyber Threats (lessons/cyber-threats.html)
-  04. Phishing and Social Engineering (lessons/phishing-social-engineering.html)
-  05. Password Security and Authentication (lessons/password-security.html)
-  06. Network Security (lessons/network-security.html)
-  07. Malware and Ransomware (lessons/malware-ransomware.html)
-  08. Online Safety and Protection (lessons/online-safety.html)
-
-Safety & ethics (strict):
-- Always promote legal, ethical, defensive cybersecurity.
-- Politely refuse requests to hack accounts, create malware/phishing kits, bypass security controls, or attack unauthorized targets—instead explain the defense concept or suggest legal practice labs like TryHackMe or PortSwigger Web Security Academy.
-- Never ask learners for real passwords, OTP codes, bank details, or API keys.
+Site map:
+- index.html (Home), learn.html (8 lessons + progress), roadmap.html (4-stage path), quiz.html (8 topic quizzes + 16-Q final exam), resources.html (12 free sites), about.html (SIWES info & FAQ).
+- Modules: 01 intro-cybersecurity, 02 cia-triad, 03 cyber-threats, 04 phishing-social-engineering, 05 password-security, 06 network-security, 07 malware-ransomware, 08 online-safety (all under lessons/).
 `.trim();
+
+function makeRequestId() {
+  return `cs_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+// Safe structured diagnostic logger — NEVER logs keys, tokens, headers, or user secrets
+function logEvent(level, data) {
+  const line = JSON.stringify({
+    service: "cyberstart-api-chat",
+    ts: new Date().toISOString(),
+    ...data
+  });
+  if (level === "error") {
+    console.error(line);
+  } else {
+    console.info(line);
+  }
+}
 
 function getClientIp(req) {
   const forwarded = req.headers["x-forwarded-for"];
@@ -141,8 +145,6 @@ function sanitizeHistory(rawHistory) {
   }
 
   const trimmed = valid.slice(-MAX_HISTORY_MESSAGES);
-
-  // Ensure Gemini chat history starts on a user turn when non-empty
   while (trimmed.length > 0 && trimmed[0].role !== "user") {
     trimmed.shift();
   }
@@ -154,59 +156,61 @@ function withTimeout(promise, ms) {
   let timer;
   const timeoutPromise = new Promise((_, reject) => {
     timer = setTimeout(() => {
-      const err = new Error("Request timed out");
+      const err = new Error("Upstream Gemini request timed out");
       err.code = "TIMEOUT";
       reject(err);
     }, ms);
   });
-
   return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
 }
 
-async function generateTutorReply(ai, { model, history, systemInstruction, message }) {
-  const baseConfig = {
+function buildConfig(model, systemInstruction) {
+  const config = {
     systemInstruction,
-    temperature: 0.6,
+    temperature: 0.55,
     maxOutputTokens: MAX_OUTPUT_TOKENS
   };
 
-  // Lower thinking level dramatically speeds up Gemini 3.x Flash chat replies
-  try {
-    const fastChat = ai.chats.create({
-      model,
-      history,
-      config: {
-        ...baseConfig,
-        thinkingConfig: { thinkingLevel: "low" }
-      }
-    });
-    return await withTimeout(fastChat.sendMessage({ message }), REQUEST_TIMEOUT_MS);
-  } catch (err) {
-    const msg = String(err?.message || "").toLowerCase();
-    const unsupportedThinking =
-      Number(err?.status) === 400 &&
-      (msg.includes("thinking") || msg.includes("unknown field") || msg.includes("invalid"));
-
-    if (!unsupportedThinking) throw err;
-
-    // Fallback cleanly if GEMINI_MODEL is overridden to a model that does not accept thinkingLevel
-    const fallbackChat = ai.chats.create({
-      model,
-      history,
-      config: baseConfig
-    });
-    return await withTimeout(fallbackChat.sendMessage({ message }), REQUEST_TIMEOUT_MS);
+  // Only set explicit low thinking on heavier 3.8-flash; Flash-Lite already defaults to fast minimal thinking
+  if (model === "gemini-3.8-flash") {
+    config.thinkingConfig = { thinkingLevel: "low" };
   }
+
+  return config;
+}
+
+function extractSafeErrorInfo(error) {
+  const status = Number(error?.status || error?.statusCode) || 0;
+  const code = String(error?.code || error?.error?.status || "").slice(0, 64);
+  const rawMsg = String(error?.message || "");
+
+  // Scrub anything resembling an API key before logging
+  const safeMessage = rawMsg
+    .replace(/AIza[0-9A-Za-z_-]{10,}/g, "[REDACTED_KEY]")
+    .replace(/key=[^&\s]+/gi, "key=[REDACTED]")
+    .slice(0, 240);
+
+  return {
+    name: String(error?.name || "Error").slice(0, 64),
+    status,
+    code,
+    message: safeMessage
+  };
 }
 
 export default async function handler(req, res) {
+  const requestId = makeRequestId();
+  const startedAt = Date.now();
+
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Request-Id", requestId);
 
   // 1. Allow POST only
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({
+      code: "METHOD_NOT_ALLOWED",
       error: "Method not allowed. Please send a POST request to /api/chat."
     });
   }
@@ -215,34 +219,44 @@ export default async function handler(req, res) {
   const limit = checkRateLimit(getClientIp(req));
   if (!limit.allowed) {
     res.setHeader("Retry-After", String(limit.retryAfterSec));
+    logEvent("info", { requestId, outcome: "rate_limited", durationMs: Date.now() - startedAt });
     return res.status(429).json({
+      code: "RATE_LIMITED",
       error: `Too many messages sent quickly. Please wait ${limit.retryAfterSec} seconds and try again.`
     });
   }
 
-  // 3. Require server-side API key
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || !apiKey.trim()) {
-    console.error("GEMINI_API_KEY is not configured.");
+  // 3. Verify server-side API key (never logged)
+  const apiKey = typeof process.env.GEMINI_API_KEY === "string" ? process.env.GEMINI_API_KEY.trim() : "";
+  if (!apiKey) {
+    logEvent("error", { requestId, outcome: "config_missing", reason: "GEMINI_API_KEY_UNSET", durationMs: Date.now() - startedAt });
     return res.status(500).json({
-      error: "The AI Tutor is not configured yet. Please set GEMINI_API_KEY in Vercel Environment Variables."
+      code: "CONFIG_MISSING",
+      error: "The AI Tutor is not configured yet. Please add GEMINI_API_KEY in Vercel Environment Variables and redeploy."
     });
   }
 
-  // 4. Parse & validate payload
+  // 4. Parse & validate request body
   let payload;
   try {
     payload = parseJsonBody(req.body);
   } catch {
-    return res.status(400).json({ error: "Invalid JSON request body." });
+    return res.status(400).json({
+      code: "INVALID_JSON",
+      error: "Invalid JSON request body."
+    });
   }
 
   const rawMessage = typeof payload.message === "string" ? payload.message.trim() : "";
   if (!rawMessage) {
-    return res.status(400).json({ error: "Please type a question before sending." });
+    return res.status(400).json({
+      code: "EMPTY_MESSAGE",
+      error: "Please type a question before sending."
+    });
   }
   if (rawMessage.length > MAX_MESSAGE_LENGTH) {
     return res.status(400).json({
+      code: "MESSAGE_TOO_LONG",
       error: `Your message is too long. Please keep it under ${MAX_MESSAGE_LENGTH} characters.`
     });
   }
@@ -259,69 +273,124 @@ export default async function handler(req, res) {
 
   let systemInstruction = BASE_SYSTEM_INSTRUCTION;
   if (pageContext) {
-    systemInstruction += `\n\nCurrent page the learner is viewing: ${pageContext}`;
+    systemInstruction += `\n\nCurrent page: ${pageContext}`;
   }
   if (lessonExcerpt) {
-    systemInstruction += `\n\nSummary excerpt from the current page/lesson (use this when the learner asks "I don't understand this lesson", "explain it again", or asks about this topic):\n"""${lessonExcerpt}"""`;
+    systemInstruction += `\nLesson excerpt:\n"""${lessonExcerpt}"""`;
   }
 
   const model = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
+  const contents = [...history, { role: "user", parts: [{ text: rawMessage }] }];
 
-  // 5. Generate reply via @google/genai
+  // 5. Call Gemini via stateless generateContent (fewer round-trips & lower overhead)
   try {
-    const ai = getAiClient(apiKey.trim());
-    const result = await generateTutorReply(ai, {
-      model,
-      history,
-      systemInstruction,
-      message: rawMessage
-    });
+    const ai = getAiClient(apiKey);
+    const result = await withTimeout(
+      ai.models.generateContent({
+        model,
+        contents,
+        config: buildConfig(model, systemInstruction)
+      }),
+      PROVIDER_TIMEOUT_MS
+    );
 
+    const durationMs = Date.now() - startedAt;
     const reply = typeof result?.text === "string" ? result.text.trim() : "";
+    const finishReason = result?.candidates?.[0]?.finishReason || "UNKNOWN";
+
     if (!reply) {
+      logEvent("error", {
+        requestId,
+        model,
+        outcome: "empty_reply",
+        finishReason,
+        durationMs,
+        historyCount: history.length,
+        messageChars: rawMessage.length,
+        excerptChars: lessonExcerpt.length
+      });
       return res.status(502).json({
+        code: "EMPTY_REPLY",
         error: "The AI Tutor returned an empty response. Please try rephrasing your question."
       });
     }
 
-    return res.status(200).json({ reply });
-  } catch (error) {
-    console.error("Gemini API Error:", {
-      name: error?.name,
-      status: error?.status,
-      code: error?.code,
-      message: error?.message
+    logEvent("info", {
+      requestId,
+      model,
+      outcome: "ok",
+      finishReason,
+      durationMs,
+      historyCount: history.length,
+      messageChars: rawMessage.length,
+      excerptChars: lessonExcerpt.length,
+      replyChars: reply.length
     });
 
-    if (error?.code === "TIMEOUT") {
+    return res.status(200).json({ reply });
+  } catch (error) {
+    const durationMs = Date.now() - startedAt;
+    const info = extractSafeErrorInfo(error);
+    const lower = `${info.code} ${info.message}`.toLowerCase();
+
+    logEvent("error", {
+      requestId,
+      model,
+      outcome: "error",
+      durationMs,
+      historyCount: history.length,
+      messageChars: rawMessage.length,
+      excerptChars: lessonExcerpt.length,
+      errorName: info.name,
+      providerStatus: info.status,
+      providerCode: info.code,
+      providerMessage: info.message
+    });
+
+    if (
+      info.code === "TIMEOUT" ||
+      info.name === "AbortError" ||
+      info.status === 504 ||
+      lower.includes("deadline") ||
+      lower.includes("timed out")
+    ) {
       return res.status(504).json({
-        error: "The AI Tutor took too long to respond. Please try sending a shorter question or try again."
+        code: "TIMEOUT",
+        error: `The AI model timed out after ${Math.round(durationMs / 1000)}s. Please retry, or set GEMINI_MODEL to gemini-3.5-flash-lite in Vercel for faster replies.`
       });
     }
 
-    const status = Number(error?.status) || 0;
-    const msg = String(error?.message || "").toLowerCase();
-
-    if (status === 429 || msg.includes("quota") || msg.includes("rate limit")) {
+    if (info.status === 429 || lower.includes("quota") || lower.includes("resource_exhausted") || lower.includes("rate limit")) {
       return res.status(429).json({
-        error: "The AI Tutor is temporarily busy or hit its API quota. Please wait a moment and try again."
+        code: "QUOTA_EXCEEDED",
+        error: "The Gemini API quota or rate limit was reached. Please wait a moment and try again, or check your Google AI Studio quota."
       });
     }
 
-    if (status === 401 || status === 403 || msg.includes("api key")) {
+    if (info.status === 401 || info.status === 403 || lower.includes("api_key_invalid") || lower.includes("api key") || lower.includes("permission")) {
       return res.status(500).json({
-        error: "The server's Gemini API key appears invalid or lacks permission. Please verify GEMINI_API_KEY in Vercel."
+        code: "AUTH_ERROR",
+        error: "Authentication with Gemini failed. Please double-check GEMINI_API_KEY in Vercel Environment Variables and redeploy."
       });
     }
 
-    if (status === 404 || msg.includes("not found")) {
+    if (info.status === 404 || lower.includes("not found") || lower.includes("model_not_found") || lower.includes("is not supported")) {
       return res.status(500).json({
-        error: "The configured Gemini model could not be found. Please check GEMINI_MODEL in Vercel Environment Variables."
+        code: "MODEL_NOT_FOUND",
+        error: `The configured Gemini model (${model}) is not available for this API key. Check GEMINI_MODEL in Vercel Environment Variables.`
+      });
+    }
+
+    if (info.status === 400) {
+      return res.status(400).json({
+        code: "BAD_REQUEST",
+        error: "The AI request was rejected by Gemini (bad parameter or unsupported option). Check Vercel Function Logs with Request ID: " + requestId
       });
     }
 
     return res.status(502).json({
-      error: "Could not reach the AI Tutor right now. Please try again in a few seconds."
+      code: "PROVIDER_ERROR",
+      error: `Could not get a response from Gemini right now. Please try again shortly. (Ref: ${requestId})`
     });
   }
 }

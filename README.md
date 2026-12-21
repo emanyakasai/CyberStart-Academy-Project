@@ -47,10 +47,10 @@ CyberStart-Academy-Project/
 
 The AI Tutor uses the official **`@google/genai`** JavaScript SDK inside a **server-side Vercel API endpoint** (`api/chat.js`).
 
-* Default model: **`gemini-3.8-flash`** (override optionally with `GEMINI_MODEL`).
-* The secret API key is read **only** from `process.env.GEMINI_API_KEY` on the server.
-* The API key is **never** included in frontend HTML/JS/CSS or committed to GitHub.
-* Includes method checks (`POST` only), empty/oversized message validation, conversation history cap (last 8 messages), cached SDK client reuse, `thinkingConfig: { thinkingLevel: "low" }` for faster Flash responses, 25s server / 30s client timeouts, and basic in-memory per-IP rate limiting (20 requests / 60 seconds per warm serverless instance).
+* Default model: **`gemini-3.5-flash-lite`** (fast, low-latency Flash-Lite model; override optionally with `GEMINI_MODEL`).
+* The secret API key is read **only** from `process.env.GEMINI_API_KEY` on the server and is **never** included in frontend files or GitHub.
+* Uses stateless `ai.models.generateContent`, cached SDK client reuse, `httpOptions.timeout` (`20s`), and safe structured server logs (`requestId`, `durationMs`, `model`, `providerStatus`, `providerCode` — never API keys).
+* Includes method checks (`POST` only), empty/oversized message validation, conversation history cap (last 6 messages), `900`-char lesson excerpt cap, `550` max output tokens, `28s` client timeout, and basic in-memory per-IP rate limiting (20 requests / 60 seconds per warm serverless instance).
 
 > **Note on rate limiting:** In-memory rate limiting resets when a serverless instance restarts and does not share counters across multiple instances. For large-scale production use, upgrade to a shared store such as Upstash Redis or Vercel KV.
 
@@ -66,7 +66,7 @@ The AI Tutor uses the official **`@google/genai`** JavaScript SDK inside a **ser
    * **Name:** `GEMINI_API_KEY`
    * **Value:** your Gemini API key
    * **Environments:** Production, Preview, and Development
-   * *(Optional)* **Name:** `GEMINI_MODEL` — e.g. `gemini-flash-latest` if you want to override the default `gemini-3.8-flash`.
+   * *(Optional)* **Name:** `GEMINI_MODEL` — e.g. `gemini-flash-lite-latest` or `gemini-3.8-flash` if you want to override the default `gemini-3.5-flash-lite`.
 6. Trigger a **Redeploy** in Vercel so the new environment variable is loaded into `/api/chat`.
 7. Open your live Vercel URL, click **Ask AI Tutor** in the bottom-right corner, and send a test question to confirm real Gemini API replies work.
 
