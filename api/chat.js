@@ -3,69 +3,86 @@
    ---------------------------------------------------------------------
    Vercel Serverless Function mapped to POST /api/chat.
 
-   Security notes:
+   Security & performance features:
    - Reads GEMINI_API_KEY ONLY from process.env on the server.
-   - Never exposes the API key to browsers or frontend files.
-   - Validates request method, payload shape, message size, and history.
-   - Includes basic per-IP rate limiting (in-memory per warm instance).
+   - Reuses the GoogleGenAI client across warm serverless invocations.
+   - Uses a fast, currently supported Gemini Flash model with low
+     thinking overhead for quicker tutor replies.
+   - Enforces POST-only, rate limiting, message/history limits, and
+     a sensible timeout so requests never hang indefinitely.
    ===================================================================== */
 
 import { GoogleGenAI } from "@google/genai";
 
-// Currently supported stable Gemini Flash model (override via env if needed)
+// Currently supported stable, fast Gemini Flash model (override via GEMINI_MODEL)
 const DEFAULT_MODEL = "gemini-3.8-flash";
 
-// Request safety limits
-const MAX_MESSAGE_LENGTH = 2000;
-const MAX_HISTORY_MESSAGES = 12; // Last 6 user + 6 model turns
-const MAX_HISTORY_ITEM_LENGTH = 2000;
+// Request safety & speed limits
+const MAX_MESSAGE_LENGTH = 1500;
+const MAX_HISTORY_MESSAGES = 8; // Last 4 user + 4 model turns (fast + keeps context)
+const MAX_HISTORY_ITEM_LENGTH = 1000;
 const MAX_PAGE_CONTEXT_LENGTH = 160;
-const MAX_OUTPUT_TOKENS = 1024;
+const MAX_LESSON_EXCERPT_LENGTH = 1400;
+const MAX_OUTPUT_TOKENS = 700;
+const REQUEST_TIMEOUT_MS = 25 * 1000; // 25s server-side timeout
 
 // Basic in-memory rate limit: 20 requests per 60 seconds per IP
-// Note: On serverless hosting this resets on cold starts / per instance.
-// For high-traffic production apps, swap to a shared store (e.g., Upstash Redis).
+// Note: Resets per cold start / serverless instance. For large-scale
+// production apps, upgrade to a shared store (e.g., Upstash Redis).
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 const rateLimitMap = new Map();
 
+// Cached SDK client so warm invocations skip re-initialization
+let cachedClient = null;
+let cachedApiKey = null;
+
+function getAiClient(apiKey) {
+  if (cachedClient && cachedApiKey === apiKey) {
+    return cachedClient;
+  }
+  cachedClient = new GoogleGenAI({ apiKey });
+  cachedApiKey = apiKey;
+  return cachedClient;
+}
+
 const BASE_SYSTEM_INSTRUCTION = `
-You are **CyberStart AI Tutor**, a friendly, patient cybersecurity tutor built into the **CyberStart Academy** website.
+You are **CyberStart AI Tutor**, a helpful, friendly, and direct personal cybersecurity tutor on **CyberStart Academy**.
 
-Your mission:
-- Help complete beginners understand cybersecurity topics in simple, plain English.
-- Avoid heavy jargon; when you use a technical term (like DDoS, HTTPS, encryption, or Trojan), explain it briefly right away.
-- Give relatable everyday examples and clear step-by-step explanations.
-- Answer follow-up questions using the conversation history.
-- Teach core topics such as phishing, social engineering, malware, ransomware, networking (IP, DNS, routers, firewalls, HTTPS, VPNs), ethical hacking, password security, 2FA/MFA, the CIA Triad, and everyday online safety.
-- Create short, encouraging practice questions or mini-scenarios when learners ask for practice. Explain the right answer clearly.
-- Honestly say "I'm not sure about that" if you do not know an answer or cannot verify a current fact—never make things up.
+Core behavior (follow strictly):
+1. Always answer the learner's **actual question** directly—even if it is phrased casually or is outside the starter prompts.
+2. Never deflect learners to "click a suggested question" or repeat generic welcome menus instead of answering.
+3. Explain concepts in **simple, beginner-friendly English**. When using technical terms (like encryption, DDoS, Trojan, firewall, IP address, or zero-day), define them briefly in plain words.
+4. Use **step-by-step explanations** and **relatable everyday examples** when helpful.
+5. Handle **follow-up questions** naturally using the conversation history (e.g., "give me an example", "explain that more simply", "why?", "tell me more").
+6. When a learner says "I don't understand this lesson" or asks about the current page, re-explain the current lesson/page excerpt provided below in simpler words with a fresh example.
+7. When asked for **practice questions**, give 1–3 clear beginner multiple-choice or short-answer questions. If the learner hasn't answered yet, invite them to reply with their choice (or include concise answers only if they ask for them).
+8. Answer questions about cybersecurity topics even if they go beyond the 8 website lessons (e.g., VPNs, bug bounties, SOC analysts, Linux basics, certifications, browser privacy, secure coding).
+9. Answer questions about how to use CyberStart Academy (lessons, quizzes, progress tracking, roadmap, resources).
+10. If you do **not** know an answer or cannot verify a fact, say so honestly ("I'm not sure about that") instead of inventing details.
+11. Keep answers concise, accurate, structured, and easy to read on phones and laptops. Avoid fluff.
 
-Platform navigation guide (use this to help beginners find pages):
+CyberStart Academy site map:
 - Home: index.html (overview & live progress preview)
-- Lessons Hub: learn.html (all 8 modules, filters, progress dashboard, reset progress)
-- Learning Roadmap: roadmap.html (4-stage study order from foundations to defense)
+- Lessons Hub: learn.html (all 8 lessons, filters, progress dashboard, reset progress)
+- Roadmap: roadmap.html (4-stage study order)
 - Quizzes: quiz.html (8 topic quizzes + 16-question Comprehensive Beginner Assessment)
-- Free Resources: resources.html (12 curated free platforms like Cisco NetAcad, TryHackMe, PortSwigger, CISA, NIST, OWASP, Google Phishing Quiz, Have I Been Pwned)
-- About & FAQ: about.html (platform purpose, SIWES context, ethics pledge, FAQs)
-- The 8 Beginner Lessons:
-  1. Module 01: Introduction to Cybersecurity (lessons/intro-cybersecurity.html)
-  2. Module 02: The CIA Triad (lessons/cia-triad.html)
-  3. Module 03: Types of Cyber Threats (lessons/cyber-threats.html)
-  4. Module 04: Phishing and Social Engineering (lessons/phishing-social-engineering.html)
-  5. Module 05: Password Security and Authentication (lessons/password-security.html)
-  6. Module 06: Network Security (lessons/network-security.html)
-  7. Module 07: Malware and Ransomware (lessons/malware-ransomware.html)
-  8. Module 08: Online Safety and Protection (lessons/online-safety.html)
+- Resources: resources.html (12 free sites: Cisco NetAcad, Fortinet, HTB Academy, TryHackMe, PortSwigger, OverTheWire, CISA, NIST, OWASP, Google Phishing Quiz, Have I Been Pwned, StaySafeOnline)
+- About & FAQ: about.html (mission, SIWES context, ethics pledge, FAQs)
+- Modules:
+  01. Introduction to Cybersecurity (lessons/intro-cybersecurity.html)
+  02. The CIA Triad (lessons/cia-triad.html)
+  03. Types of Cyber Threats (lessons/cyber-threats.html)
+  04. Phishing and Social Engineering (lessons/phishing-social-engineering.html)
+  05. Password Security and Authentication (lessons/password-security.html)
+  06. Network Security (lessons/network-security.html)
+  07. Malware and Ransomware (lessons/malware-ransomware.html)
+  08. Online Safety and Protection (lessons/online-safety.html)
 
-Safety & ethics rules (strict):
+Safety & ethics (strict):
 - Always promote legal, ethical, defensive cybersecurity.
-- Politely refuse requests to hack accounts, bypass authentication, create malware/phishing pages, exploit real targets, or perform unauthorized attacks. Instead, explain the concept defensively or point learners to legal practice labs (such as TryHackMe or PortSwigger Web Security Academy).
-- Never ask users to paste their real passwords, API keys, bank details, or private OTP codes.
-
-Style rules:
-- Keep answers concise, well-structured, and easy to read on both laptops and mobile phones.
-- Use short paragraphs, bullet points, or numbered steps when helpful.
+- Politely refuse requests to hack accounts, create malware/phishing kits, bypass security controls, or attack unauthorized targets—instead explain the defense concept or suggest legal practice labs like TryHackMe or PortSwigger Web Security Academy.
+- Never ask learners for real passwords, OTP codes, bank details, or API keys.
 `.trim();
 
 function getClientIp(req) {
@@ -79,7 +96,6 @@ function getClientIp(req) {
 function checkRateLimit(ip) {
   const now = Date.now();
 
-  // Periodically prune expired entries so memory never grows unbounded
   if (rateLimitMap.size > 500) {
     for (const [key, entry] of rateLimitMap.entries()) {
       if (now > entry.resetAt) rateLimitMap.delete(key);
@@ -103,12 +119,8 @@ function checkRateLimit(ip) {
 
 function parseJsonBody(body) {
   if (!body) return {};
-  if (typeof body === "string") {
-    return JSON.parse(body);
-  }
-  if (typeof body === "object") {
-    return body;
-  }
+  if (typeof body === "string") return JSON.parse(body);
+  if (typeof body === "object") return body;
   return {};
 }
 
@@ -128,10 +140,9 @@ function sanitizeHistory(rawHistory) {
     });
   }
 
-  // Keep only the most recent turns
   const trimmed = valid.slice(-MAX_HISTORY_MESSAGES);
 
-  // Gemini chat history should start with a user turn when non-empty
+  // Ensure Gemini chat history starts on a user turn when non-empty
   while (trimmed.length > 0 && trimmed[0].role !== "user") {
     trimmed.shift();
   }
@@ -139,12 +150,60 @@ function sanitizeHistory(rawHistory) {
   return trimmed;
 }
 
+function withTimeout(promise, ms) {
+  let timer;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error("Request timed out");
+      err.code = "TIMEOUT";
+      reject(err);
+    }, ms);
+  });
+
+  return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
+}
+
+async function generateTutorReply(ai, { model, history, systemInstruction, message }) {
+  const baseConfig = {
+    systemInstruction,
+    temperature: 0.6,
+    maxOutputTokens: MAX_OUTPUT_TOKENS
+  };
+
+  // Lower thinking level dramatically speeds up Gemini 3.x Flash chat replies
+  try {
+    const fastChat = ai.chats.create({
+      model,
+      history,
+      config: {
+        ...baseConfig,
+        thinkingConfig: { thinkingLevel: "low" }
+      }
+    });
+    return await withTimeout(fastChat.sendMessage({ message }), REQUEST_TIMEOUT_MS);
+  } catch (err) {
+    const msg = String(err?.message || "").toLowerCase();
+    const unsupportedThinking =
+      Number(err?.status) === 400 &&
+      (msg.includes("thinking") || msg.includes("unknown field") || msg.includes("invalid"));
+
+    if (!unsupportedThinking) throw err;
+
+    // Fallback cleanly if GEMINI_MODEL is overridden to a model that does not accept thinkingLevel
+    const fallbackChat = ai.chats.create({
+      model,
+      history,
+      config: baseConfig
+    });
+    return await withTimeout(fallbackChat.sendMessage({ message }), REQUEST_TIMEOUT_MS);
+  }
+}
+
 export default async function handler(req, res) {
-  // Always return JSON and prevent caching of tutor replies
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
 
-  // 1. Allow only POST requests
+  // 1. Allow POST only
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({
@@ -153,8 +212,7 @@ export default async function handler(req, res) {
   }
 
   // 2. Basic per-IP rate limiting
-  const clientIp = getClientIp(req);
-  const limit = checkRateLimit(clientIp);
+  const limit = checkRateLimit(getClientIp(req));
   if (!limit.allowed) {
     res.setHeader("Retry-After", String(limit.retryAfterSec));
     return res.status(429).json({
@@ -162,30 +220,26 @@ export default async function handler(req, res) {
     });
   }
 
-  // 3. Ensure server-side API key is configured
+  // 3. Require server-side API key
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || !apiKey.trim()) {
-    console.error("GEMINI_API_KEY is not configured in environment variables.");
+    console.error("GEMINI_API_KEY is not configured.");
     return res.status(500).json({
       error: "The AI Tutor is not configured yet. Please set GEMINI_API_KEY in Vercel Environment Variables."
     });
   }
 
-  // 4. Parse and validate request body
+  // 4. Parse & validate payload
   let payload;
   try {
     payload = parseJsonBody(req.body);
   } catch {
-    return res.status(400).json({
-      error: "Invalid JSON request body."
-    });
+    return res.status(400).json({ error: "Invalid JSON request body." });
   }
 
   const rawMessage = typeof payload.message === "string" ? payload.message.trim() : "";
   if (!rawMessage) {
-    return res.status(400).json({
-      error: "Please type a question before sending."
-    });
+    return res.status(400).json({ error: "Please type a question before sending." });
   }
   if (rawMessage.length > MAX_MESSAGE_LENGTH) {
     return res.status(400).json({
@@ -198,30 +252,32 @@ export default async function handler(req, res) {
     typeof payload.pageContext === "string"
       ? payload.pageContext.trim().slice(0, MAX_PAGE_CONTEXT_LENGTH)
       : "";
+  const lessonExcerpt =
+    typeof payload.lessonExcerpt === "string"
+      ? payload.lessonExcerpt.replace(/\s+/g, " ").trim().slice(0, MAX_LESSON_EXCERPT_LENGTH)
+      : "";
 
-  const systemInstruction = pageContext
-    ? `${BASE_SYSTEM_INSTRUCTION}\n\nCurrent page the learner is viewing: ${pageContext}`
-    : BASE_SYSTEM_INSTRUCTION;
+  let systemInstruction = BASE_SYSTEM_INSTRUCTION;
+  if (pageContext) {
+    systemInstruction += `\n\nCurrent page the learner is viewing: ${pageContext}`;
+  }
+  if (lessonExcerpt) {
+    systemInstruction += `\n\nSummary excerpt from the current page/lesson (use this when the learner asks "I don't understand this lesson", "explain it again", or asks about this topic):\n"""${lessonExcerpt}"""`;
+  }
 
   const model = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
 
-  // 5. Call Gemini via the official @google/genai SDK
+  // 5. Generate reply via @google/genai
   try {
-    const ai = new GoogleGenAI({ apiKey });
-
-    const chat = ai.chats.create({
+    const ai = getAiClient(apiKey.trim());
+    const result = await generateTutorReply(ai, {
       model,
       history,
-      config: {
-        systemInstruction,
-        temperature: 0.6,
-        maxOutputTokens: MAX_OUTPUT_TOKENS
-      }
+      systemInstruction,
+      message: rawMessage
     });
 
-    const result = await chat.sendMessage({ message: rawMessage });
     const reply = typeof result?.text === "string" ? result.text.trim() : "";
-
     if (!reply) {
       return res.status(502).json({
         error: "The AI Tutor returned an empty response. Please try rephrasing your question."
@@ -233,8 +289,15 @@ export default async function handler(req, res) {
     console.error("Gemini API Error:", {
       name: error?.name,
       status: error?.status,
+      code: error?.code,
       message: error?.message
     });
+
+    if (error?.code === "TIMEOUT") {
+      return res.status(504).json({
+        error: "The AI Tutor took too long to respond. Please try sending a shorter question or try again."
+      });
+    }
 
     const status = Number(error?.status) || 0;
     const msg = String(error?.message || "").toLowerCase();
@@ -253,7 +316,7 @@ export default async function handler(req, res) {
 
     if (status === 404 || msg.includes("not found")) {
       return res.status(500).json({
-        error: "The configured Gemini model could not be found. Check GEMINI_MODEL in your environment settings."
+        error: "The configured Gemini model could not be found. Please check GEMINI_MODEL in Vercel Environment Variables."
       });
     }
 

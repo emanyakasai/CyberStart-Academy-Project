@@ -8,8 +8,11 @@
 
 (function () {
   const CHAT_STORAGE_KEY = "cyberstart_tutor_history";
-  const MAX_STORED_MESSAGES = 12; // Matches backend history limit
-  const MAX_INPUT_LENGTH = 2000;
+  const MAX_STORED_MESSAGES = 8; // Matches backend limit (faster replies, keeps context)
+  const MAX_INPUT_LENGTH = 1500;
+  const MAX_EXCERPT_LENGTH = 1400;
+  const REQUEST_TIMEOUT_MS = 30000; // 30s frontend timeout
+  const SLOW_NOTICE_MS = 6500;
   const API_ENDPOINT = "/api/chat";
 
   const QUICK_PROMPTS = [
@@ -18,7 +21,6 @@
     "Which lesson should I start with?"
   ];
 
-  // Wait until DOM is ready
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initTutorWidget);
   } else {
@@ -59,10 +61,23 @@
   function getPageContext() {
     const h1 = document.querySelector("main h1");
     const title = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : document.title;
-    return `${title} (${window.location.pathname.split("/").pop() || "index.html"})`.slice(
-      0,
-      160
-    );
+    const file = window.location.pathname.split("/").pop() || "index.html";
+    return `${title} (${file})`.slice(0, 160);
+  }
+
+  // Send a compact summary of the current lesson so "I don't understand this lesson" works accurately
+  function getLessonExcerpt() {
+    const article = document.querySelector(".lesson-article");
+    if (!article) return "";
+
+    const parts = [];
+    article.querySelectorAll("h1, h2, h3, p, li").forEach((el) => {
+      if (el.closest(".knowledge-check, .lesson-footer-actions")) return;
+      const text = el.textContent.replace(/\s+/g, " ").trim();
+      if (text) parts.push(text);
+    });
+
+    return parts.join(" ").slice(0, MAX_EXCERPT_LENGTH);
   }
 
   // Escape HTML first so AI output can never inject scripts or unsafe markup
@@ -79,15 +94,15 @@
   function formatMessageText(rawText) {
     const escaped = escapeHtml(rawText);
 
-    // Inline bold and inline code
     const applyInline = (line) =>
       line
         .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
 
     const lines = escaped.split(/\r?\n/);
     const htmlParts = [];
-    let listType = null; // "ul" | "ol" | null
+    let listType = null;
 
     const closeList = () => {
       if (listType) {
@@ -135,13 +150,13 @@
   }
 
   function initTutorWidget() {
-    // Prevent duplicate injection
     if (document.getElementById("cyberTutorLauncher")) return;
 
     let history = loadHistory();
     let isSending = false;
+    let activeController = null;
+    let slowNoticeTimer = null;
 
-    // 1. Build widget markup
     const launcher = document.createElement("button");
     launcher.id = "cyberTutorLauncher";
     launcher.className = "tutor-launcher";
@@ -174,7 +189,7 @@
           </span>
           <div>
             <h2>CyberStart AI Tutor</h2>
-            <p><span class="tutor-status-dot" aria-hidden="true"></span>Beginner-friendly • Ethics first</p>
+            <p><span class="tutor-status-dot" aria-hidden="true"></span>Beginner-friendly • Ask anything</p>
           </div>
         </div>
         <div class="tutor-header-actions">
@@ -212,7 +227,7 @@
           class="tutor-input"
           rows="1"
           maxlength="${MAX_INPUT_LENGTH}"
-          placeholder="Ask anything about cybersecurity..."
+          placeholder="Ask anything about cybersecurity or this lesson..."
           aria-label="Ask the AI Tutor a question"
         ></textarea>
         <button type="submit" class="tutor-send-btn" id="tutorSendBtn" aria-label="Send message">
@@ -263,16 +278,28 @@
     }
 
     function showTypingIndicator() {
+      removeTypingIndicator();
       const el = document.createElement("div");
       el.id = "tutorTyping";
       el.className = "tutor-msg tutor-msg-bot tutor-typing";
+      el.setAttribute("role", "status");
       el.setAttribute("aria-label", "AI Tutor is thinking");
-      el.innerHTML = `<span></span><span></span><span></span>`;
+      el.innerHTML = `
+        <span class="tutor-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="tutor-typing-label" id="tutorTypingLabel">Thinking…</span>
+      `;
       messagesEl.appendChild(el);
       scrollToBottom();
+
+      clearTimeout(slowNoticeTimer);
+      slowNoticeTimer = setTimeout(() => {
+        const label = document.getElementById("tutorTypingLabel");
+        if (label) label.textContent = "Still thinking — almost ready…";
+      }, SLOW_NOTICE_MS);
     }
 
     function removeTypingIndicator() {
+      clearTimeout(slowNoticeTimer);
       const el = document.getElementById("tutorTyping");
       if (el) el.remove();
     }
@@ -281,7 +308,7 @@
       messagesEl.innerHTML = "";
       appendMessage(
         "model",
-        "Hi! I'm your **CyberStart AI Tutor**. Ask me to explain any lesson in simple English, give real-world examples, or quiz you with practice questions."
+        "Hi! I'm your **CyberStart AI Tutor**. Ask me any question about cybersecurity, this lesson, quizzes, or how to navigate the site—and feel free to ask follow-up questions."
       );
 
       if (history.length > 0) {
@@ -310,6 +337,10 @@
       isSending = sending;
       inputEl.disabled = sending;
       sendBtn.disabled = sending;
+      clearBtn.disabled = sending;
+      quickPromptsEl.querySelectorAll("button").forEach((b) => {
+        b.disabled = sending;
+      });
       if (sending) {
         showTypingIndicator();
       } else {
@@ -318,6 +349,7 @@
     }
 
     async function sendMessage(rawText) {
+      // Strictly prevent duplicate concurrent requests
       if (isSending) return;
 
       const text = rawText.trim();
@@ -337,29 +369,38 @@
       inputEl.value = "";
       inputEl.style.height = "auto";
 
-      // Friendly notice when opened directly via file:// (serverless API requires HTTP server)
       if (window.location.protocol === "file:") {
         appendMessage("user", text);
         appendMessage(
           "model",
-          "The AI Tutor needs to run on your deployed **Vercel site** or locally via `vercel dev` so the secure `/api/chat` backend can keep your API key safe.",
+          "The AI Tutor needs to run on your deployed **Vercel site** or locally via `vercel dev` so the secure `/api/chat` backend can protect your API key.",
           true
         );
         return;
       }
 
-      const historyToSend = history.slice(-MAX_STORED_MESSAGES);
+      const historyToSend = history.slice(-MAX_STORED_MESSAGES).map((item) => ({
+        role: item.role,
+        text: item.text.slice(0, 1000)
+      }));
+
       appendMessage("user", text);
       setSendingState(true);
+
+      const controller = new AbortController();
+      activeController = controller;
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       try {
         const response = await fetch(API_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             message: text,
             history: historyToSend,
-            pageContext: getPageContext()
+            pageContext: getPageContext(),
+            lessonExcerpt: getLessonExcerpt()
           })
         });
 
@@ -373,7 +414,7 @@
         if (!response.ok) {
           const serverError =
             data.error ||
-            "The AI Tutor is unavailable right now. Please try again shortly.";
+            "The AI Tutor is unavailable right now. Please try again in a moment.";
           setSendingState(false);
           appendMessage("model", serverError, true);
           return;
@@ -385,7 +426,7 @@
         if (!reply) {
           appendMessage(
             "model",
-            "I received an empty reply. Please try asking your question again.",
+            "I received an empty reply. Please try rephrasing your question.",
             true
           );
           return;
@@ -393,24 +434,34 @@
 
         appendMessage("model", reply);
 
-        // Save both turns only after a successful reply
         history.push({ role: "user", text });
         history.push({ role: "model", text: reply });
         history = history.slice(-MAX_STORED_MESSAGES);
         saveHistory(history);
-      } catch {
+      } catch (err) {
         setSendingState(false);
-        appendMessage(
-          "model",
-          "Network error: Could not connect to `/api/chat`. Check your internet connection, or confirm you are running on Vercel / `vercel dev`.",
-          true
-        );
+        if (err && err.name === "AbortError") {
+          appendMessage(
+            "model",
+            "That request timed out before a reply arrived. Please try again (or ask a slightly shorter question).",
+            true
+          );
+        } else {
+          appendMessage(
+            "model",
+            "Network error: Could not connect to `/api/chat`. Check your internet connection, or confirm you are running on Vercel / `vercel dev`.",
+            true
+          );
+        }
       } finally {
-        inputEl.focus();
+        clearTimeout(timeoutId);
+        activeController = null;
+        if (!panel.classList.contains("hidden")) {
+          inputEl.focus();
+        }
       }
     }
 
-    // Event listeners
     launcher.addEventListener("click", openPanel);
     closeBtn.addEventListener("click", closePanel);
 
@@ -447,7 +498,7 @@
 
     quickPromptsEl.addEventListener("click", (event) => {
       const chip = event.target.closest("[data-quick-prompt]");
-      if (!chip) return;
+      if (!chip || isSending) return;
       sendMessage(chip.dataset.quickPrompt);
     });
 
@@ -457,7 +508,6 @@
       }
     });
 
-    // Initial render
     renderInitialMessages();
   }
 })();

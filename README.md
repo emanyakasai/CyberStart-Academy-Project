@@ -50,7 +50,7 @@ The AI Tutor uses the official **`@google/genai`** JavaScript SDK inside a **ser
 * Default model: **`gemini-3.8-flash`** (override optionally with `GEMINI_MODEL`).
 * The secret API key is read **only** from `process.env.GEMINI_API_KEY` on the server.
 * The API key is **never** included in frontend HTML/JS/CSS or committed to GitHub.
-* Includes method checks (`POST` only), empty/oversized message validation, conversation history cap (last 12 messages), and basic in-memory per-IP rate limiting (20 requests / 60 seconds per warm serverless instance).
+* Includes method checks (`POST` only), empty/oversized message validation, conversation history cap (last 8 messages), cached SDK client reuse, `thinkingConfig: { thinkingLevel: "low" }` for faster Flash responses, 25s server / 30s client timeouts, and basic in-memory per-IP rate limiting (20 requests / 60 seconds per warm serverless instance).
 
 > **Note on rate limiting:** In-memory rate limiting resets when a serverless instance restarts and does not share counters across multiple instances. For large-scale production use, upgrade to a shared store such as Upstash Redis or Vercel KV.
 
